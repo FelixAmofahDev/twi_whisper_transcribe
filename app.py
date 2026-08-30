@@ -5,6 +5,7 @@ import uuid
 
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from openai import OpenAI
 
 app = FastAPI(title="Twi Whisper API")
 
@@ -18,6 +19,8 @@ app.add_middleware(
 
 MODEL_PATH = "/app/models/ggml-twi-small-q8_0.bin"
 WHISPER_PATH = "/app/whisper.cpp/build/bin/whisper-cli"
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+openai_client = OpenAI(api_key=OPENAI_API_KEY) if OPENAI_API_KEY else None
 
 
 @app.get("/")
@@ -221,11 +224,38 @@ async def transcribe(audio: UploadFile = File(...)):
         print("Transcription:")
         print(text)
 
+        english_text = ""
+        if openai_client and text:
+            try:
+                print("Translating with OpenAI...")
+                completion = openai_client.chat.completions.create(
+                    model="gpt-4o-mini",
+                    messages=[
+                        {
+                            "role": "system",
+                            "content": (
+                                "You are a medical translator. Translate Twi patient speech into clear, concise English. "
+                                "Focus on the likely twi sound instead of the meaning of the transcripted words because the transcription is noisy ad not so accurate but can detect the twi word sounds. "
+                                "Preserve medical information. Do not add or invent information. "
+                                "If the text is unclear, return: 'Sound not so clear, please record again'."
+                            ),
+                        },
+                        {"role": "user", "content": text},
+                    ],
+                )
+                english_text = completion.choices[0].message.content or ""
+                print("English translation:")
+                print(english_text)
+            except Exception as e:
+                print("OpenAI translation failed:", e)
+                english_text = ""
+
         print("\n========== TRANSCRIPTION COMPLETE ==========\n")
 
         return {
-            "text": text,
-            "filename": audio.filename
+            "twi_text": text,
+            "english_text": english_text,
+            "filename": audio.filename,
         }
 
     except HTTPException:
