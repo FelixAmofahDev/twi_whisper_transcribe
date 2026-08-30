@@ -239,7 +239,7 @@ async def transcribe(audio: UploadFile = File(...)):
                                 "You are a medical translator. Translate Twi patient speech into clear, concise English. "
                                 "Focus on the likely twi sound instead of the meaning of the transcripted words because the transcription is noisy ad not so accurate but can detect the twi word sounds. "
                                 "Preserve medical information. Do not add or invent information. "
-                                "If the text is unclear, return: 'Sound not so clear, please record again'."
+                                "The trascriptio is already not clear, but i situations where is is too unclear to understand (Use this with caution), return: 'Sound not so clear, please record again'."
                             ),
                         },
                         {"role": "user", "content": text},

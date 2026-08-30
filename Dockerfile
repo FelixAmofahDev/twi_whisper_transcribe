@@ -3,11 +3,9 @@ FROM ubuntu:22.04
 ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y \
-    git \
     build-essential \
     cmake \
     ffmpeg \
-    wget \
     ca-certificates \
     python3 \
     python3-pip \
@@ -17,8 +15,7 @@ RUN pip3 install --no-cache-dir --upgrade pip
 
 WORKDIR /app
 
-# Download whisper.cpp during deployment build
-RUN git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git
+COPY whisper.cpp /app/whisper.cpp
 
 WORKDIR /app/whisper.cpp
 
@@ -36,9 +33,7 @@ COPY app.py .
 
 RUN mkdir -p /app/models
 
-# Download model during deployment build
-RUN wget -O /app/models/ggml-twi-small-q8_0.bin \
-    "https://huggingface.co/Felix-292/quantized_twi_whisper/resolve/main/ggml-twi-small-q8_0.bin"
+COPY ggml-twi-small-q8_0.bin /app/models/ggml-twi-small-q8_0.bin
 
 ENV PIP_DEFAULT_TIMEOUT=120
 ENV PORT=8080
@@ -46,3 +41,5 @@ ENV PORT=8080
 EXPOSE 8080
 
 CMD uvicorn app:app --host 0.0.0.0 --port ${PORT}
+
+
