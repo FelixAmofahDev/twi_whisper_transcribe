@@ -13,12 +13,13 @@ RUN apt-get update && apt-get install -y \
     python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
+RUN pip3 install --no-cache-dir --upgrade pip
+
 WORKDIR /app
 
-# Get whisper.cpp
+# Download whisper.cpp during deployment build
 RUN git clone --depth 1 https://github.com/ggml-org/whisper.cpp.git
 
-# Build whisper.cpp
 WORKDIR /app/whisper.cpp
 
 RUN cmake -B build \
@@ -27,20 +28,19 @@ RUN cmake -B build \
 
 WORKDIR /app
 
-# Python dependencies
 COPY requirements.txt .
 
-RUN pip3 install --no-cache-dir -r requirements.txt
+RUN pip3 install --no-cache-dir --timeout 120 -r requirements.txt
 
-# API
 COPY app.py .
 
-# Model
 RUN mkdir -p /app/models
 
+# Download model during deployment build
 RUN wget -O /app/models/ggml-twi-small-q8_0.bin \
     "https://huggingface.co/Felix-292/quantized_twi_whisper/resolve/main/ggml-twi-small-q8_0.bin"
 
+ENV PIP_DEFAULT_TIMEOUT=120
 ENV PORT=8080
 
 EXPOSE 8080

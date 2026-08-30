@@ -5,3 +5,9 @@
 .env.test.local
 .env.production.local
 
+whisper.cpp/build
+.git
+.gitignore
+__pycache__
+*.pyc
+ggml-twi-small-q8_0.bin
