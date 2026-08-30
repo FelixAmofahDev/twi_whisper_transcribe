@@ -21,6 +21,7 @@ MODEL_PATH = "/app/models/ggml-twi-small-q8_0.bin"
 WHISPER_PATH = "/app/whisper.cpp/build/bin/whisper-cli"
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 openai_client = OpenAI(api_key=OPENAI_API_KEY) if OPENAI_API_KEY else None
+openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
 
 
 @app.get("/")
@@ -229,7 +230,7 @@ async def transcribe(audio: UploadFile = File(...)):
             try:
                 print("Translating with OpenAI...")
                 completion = openai_client.chat.completions.create(
-                    model="gpt-4o-mini",
+                    model=openai_model,
                     messages=[
                         {
                             "role": "system",
